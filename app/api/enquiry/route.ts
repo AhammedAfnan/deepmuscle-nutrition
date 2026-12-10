@@ -2,7 +2,7 @@ import {NextResponse} from "next/server";
 import {Resend} from "resend";
 import {enquirySchema} from "@/lib/enquiry";
 
-export const runtime = "nodejs";
+// export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
