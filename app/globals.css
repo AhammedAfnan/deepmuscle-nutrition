@@ -1,26 +1,242 @@
+
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-deep-black: #080808;
+  --color-charcoal: #181818;
+  --color-ivory: #e8e8e3;
+  --color-volt: #d5fa38;
+  --color-stone: #a49b92;
+  --color-muted: #999999;
+
+  --font-heading: var(--font-barlow);
+  --font-body: var(--font-space);
+  --font-mono: var(--font-ibm);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:root {
+  --page-gutter: clamp(20px, 5vw, 96px);
+  --section-space: clamp(64px, 7vw, 120px);
+
+  --background: #080808;
+  --foreground: #e8e8e3;
+
+  --text-primary: #eeeeee;
+  --text-secondary: #b5b5b5;
+  --text-muted: #888888;
+
+  --border-subtle: rgba(255, 255, 255, 0.14);
+
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Base */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 90px;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-space), sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+a,
+button {
+  touch-action: manipulation;
+}
+
+/* Selection */
+
+::selection {
+  background: #eeeeee;
+  color: #080808;
+}
+
+/* Layout system */
+
+.section-container {
+  width: calc(100% - var(--page-gutter) * 2);
+  max-width: 1680px;
+  margin-inline: auto;
+}
+
+.section-padding {
+  padding-block: var(--section-space);
+}
+
+/* Typography system */
+
+.eyebrow {
+  font-family: var(--font-ibm), monospace;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+.editorial-heading {
+  font-size: clamp(48px, 7vw, 120px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+}
+
+.display-heading {
+  font-family: var(--font-barlow), sans-serif;
+  font-size: clamp(64px, 12vw, 200px);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.body-copy {
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+
+.section-index {
+  font-family: var(--font-ibm), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* Metallic typography */
+
+.hero-metal-text {
+  color: transparent;
+  background: linear-gradient(
+    165deg,
+    #ffffff 5%,
+    #e2e2df 40%,
+    #969694 100%
+  );
+  background-clip: text;
+  -webkit-background-clip: text;
+}
+
+/* Light sections */
+
+#science {
+  --text-primary: #151515;
+  --text-secondary: #525252;
+  --text-muted: #686863;
+  --border-subtle: rgba(0, 0, 0, 0.15);
+}
+
+#science ::selection {
+  background: #151515;
+  color: #e8e8e3;
+}
+
+/* Accessibility */
+
+:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 5px;
+}
+
+#science :focus-visible {
+  outline-color: #151515;
+}
+
+/* Reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================
+   MOBILE EXPERIENCE
+========================= */
+
+@media (max-width: 767px) {
+  :root {
+    --page-gutter: 20px;
+    --section-space: 64px;
+  }
+
+  html {
+    scroll-padding-top: 88px;
+  }
+
+  body {
+    font-size: 15px;
+  }
+
+  .editorial-heading {
+    font-size: clamp(40px, 11vw, 64px);
+    line-height: 0.95;
+    letter-spacing: -0.06em;
+  }
+
+  .display-heading {
+    font-size: clamp(52px, 13vw, 85px);
+    line-height: 0.85;
+  }
+
+  .body-copy {
+    font-size: 15px;
+    line-height: 1.75;
+  }
+
+  .section-index {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+
+  .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+}
+
+@media (max-width: 374px) {
+  :root {
+    --page-gutter: 16px;
+    --section-space: 52px;
+  }
+}
+
+/* Disable hover-only movement on touch devices */
+
+@media (hover: none) and (pointer: coarse) {
+  a,
+  button {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
