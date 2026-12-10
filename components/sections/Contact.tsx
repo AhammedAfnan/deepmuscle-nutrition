@@ -1,178 +1,349 @@
-import {
-  Mail,
-  MessageCircle,
-  ArrowUpRight,
-} from "lucide-react";
+"use client";
 
-import { FaInstagram as Instagram } from "react-icons/fa";
+import {useState, type FormEvent} from "react";
+import {ArrowUpRight, LoaderCircle, CheckCircle2} from "lucide-react";
 
-import { brand } from "@/lib/brand";
+import ScrollReveal from "@/components/ui/ScrollReveal";
+import {enquirySchema, enquiryTypes} from "@/lib/enquiry";
+import {brand} from "@/lib/brand";
+
+const initialForm = {
+  name: "",
+  email: "",
+  phone: "",
+  type: "",
+  message: "",
+  website: "",
+};
+
+const inputClass =
+  "w-full rounded-none border-0 border-b border-white/25 bg-transparent py-4 text-[15px] text-white outline-none transition-colors placeholder:text-white/35 focus:border-white";
+
+const labelClass =
+  "block font-mono text-[10px] uppercase tracking-[0.15em] text-white/60";
 
 export default function Contact() {
-  const contactLinks = [
-    {
-      number: "01",
-      icon: Mail,
-      title: "General Enquiries",
-      description: "Product and business enquiries",
-      href: brand.contact.email
-        ? `mailto:${brand.contact.email}`
-        : null,
-    },
-    {
-      number: "02",
-      icon: MessageCircle,
-      title: "WhatsApp",
-      description: "Connect directly with our team",
-      href: brand.contact.whatsapp
-        ? `https://wa.me/${brand.contact.whatsapp}`
-        : null,
-    },
-    {
-      number: "03",
-      icon: Instagram,
-      title: "Follow Our Journey",
-      description: "Connect with Deepmuscle",
-      href: brand.socials.instagram || null,
-    },
-  ];
+  const [form, setForm] = useState(initialForm);
+
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "success" | "error"
+  >("idle");
+
+  const [feedback, setFeedback] = useState("");
+
+  function updateField(field: keyof typeof initialForm, value: string) {
+    setForm(previous => ({
+      ...previous,
+      [field]: value,
+    }));
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (status === "loading") return;
+
+    const validation = enquirySchema.safeParse(form);
+
+    if (!validation.success) {
+      setStatus("error");
+      setFeedback(
+        "Please complete all fields correctly. Your message must contain at least 10 characters.",
+      );
+      return;
+    }
+
+    setStatus("loading");
+    setFeedback("");
+
+    try {
+      const response = await fetch("/api/enquiry", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(validation.data),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Unable to send enquiry.");
+      }
+
+      setStatus("success");
+
+      setFeedback("Your enquiry has been sent. Our team will get back to you.");
+
+      setForm(initialForm);
+    } catch (error) {
+      setStatus("error");
+
+      setFeedback(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again.",
+      );
+    }
+  }
 
   return (
-    <section
-      id="contact"
-      className="section-padding relative isolate overflow-hidden bg-deep-black text-white"
-    >
-      {/* Background lighting */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_90%_50%,#242424_0%,transparent_60%)]" />
+    <section id="contact" className="relative bg-[#080808] text-white">
+      <div className="section-container section-padding">
+        {/* Section metadata */}
 
-      {/* Background typography */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-20 right-0 -z-10 select-none font-heading text-[clamp(180px,35vw,500px)] font-black italic leading-none text-white/[0.025]"
-      >
-        DM.
-      </span>
+        <div className="flex items-center justify-between border-t border-white/15 pt-6">
+          <span className="section-index">05 / Contact</span>
 
-      <div className="section-container">
-
-        <div className="mb-12 flex items-center justify-between border-b border-white/15 pb-6">
-
-          <div className="flex items-center gap-3">
-            <span className="h-1.5 w-1.5 rounded-full bg-white" />
-
-            <p className="eyebrow text-white/50">
-              Get In Touch / 08
-            </p>
-          </div>
-
-          <ArrowUpRight
-            size={20}
-            strokeWidth={1.2}
-            className="text-white/40"
-          />
+          <span className="section-index hidden sm:block">
+            Start a Conversation
+          </span>
         </div>
 
-        <div className="grid items-center gap-12 lg:grid-cols-[1fr_0.8fr] lg:gap-20">
-
+        <div className="mt-14 grid gap-14 lg:mt-20 lg:grid-cols-[0.85fr_1.15fr] lg:gap-[8vw]">
           {/* Left content */}
-          <div>
-            <h2 className="font-heading text-[clamp(48px,6.5vw,105px)] font-black italic uppercase leading-[0.85] tracking-[-0.025em]">
-              Let's Talk
-              <br />
-              <span className="text-[#888888]">
-                Performance.
-              </span>
-            </h2>
 
-            <p className="mt-8 max-w-md text-sm leading-[1.9] text-white/55 md:text-base">
-              Whether you are exploring our supplements,
-              interested in distribution, or looking to
-              collaborate, we would love to hear from you.
+          <ScrollReveal>
+            <p className="mb-7 font-mono text-[11px] uppercase tracking-[0.15em] text-white/55">
+              We're here to help.
             </p>
 
-            <div className="mt-8 flex flex-wrap gap-2">
+            <h2 className="font-heading text-[clamp(80px,12vw,190px)] font-black uppercase leading-[0.8] tracking-[-0.025em]">
+              Let's
+              <span className="hero-metal-text mt-3 block">Talk.</span>
+            </h2>
 
-              {[
-                "Product Enquiries",
-                "Distribution",
-                "Partnerships",
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-full border border-white/15 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-white/50"
-                >
-                  {item}
-                </span>
-              ))}
+            <p className="mt-9 max-w-[350px] text-xl font-medium leading-relaxed tracking-tight">
+              Good things start with a conversation.
+            </p>
 
-            </div>
-          </div>
+            <p className="body-copy mt-5 max-w-[360px]">
+              Product questions, business opportunities, wholesale partnerships
+              and everything Deepmuscle.
+            </p>
 
-          {/* Right contact links */}
-          <div className="border-t border-white/15">
+            {/* Direct contact */}
 
-            {contactLinks.map((item) => {
-              const Icon = item.icon;
+            <div className="mt-12 space-y-7">
+              {brand.contact.email && (
+                <div>
+                  <p className="section-index">Email us</p>
 
-              const content = (
-                <>
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-white/15 transition-colors duration-300 group-hover:bg-white group-hover:text-black">
+                  <a
+                    href={`mailto:${brand.contact.email}`}
+                    className="mt-3 inline-flex max-w-full items-center gap-3 break-all text-sm text-white/80 hover:text-white"
+                  >
+                    {brand.contact.email}
 
-                    <Icon size={22} />
-                  </div>
-
-                  <div className="flex-1">
-                    <h3 className="font-heading text-2xl font-bold uppercase md:text-3xl">
-                      {item.title}
-                    </h3>
-
-                    <p className="mt-1 text-xs leading-relaxed text-white/45">
-                      {item.description}
-                    </p>
-
-                    {!item.href && (
-                      <p className="mt-2 text-[10px] uppercase tracking-wider text-white/35">
-                        Coming Soon
-                      </p>
-                    )}
-                  </div>
-
-                  <ArrowUpRight
-                    size={22}
-                    strokeWidth={1.4}
-                    className="text-white/40 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1"
-                  />
-                </>
-              );
-
-              return item.href ? (
-                <a
-                  key={item.number}
-                  href={item.href}
-                  target={
-                    item.href.startsWith("https")
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={
-                    item.href.startsWith("https")
-                      ? "noopener noreferrer"
-                      : undefined
-                  }
-                  className="group flex items-center gap-5 border-b border-white/15 py-7 transition-colors hover:bg-white/[0.025]"
-                >
-                  {content}
-                </a>
-              ) : (
-                <div
-                  key={item.number}
-                  className="flex items-center gap-5 border-b border-white/15 py-7"
-                >
-                  {content}
+                    <ArrowUpRight size={16} className="shrink-0" />
+                  </a>
                 </div>
-              );
-            })}
-          </div>
+              )}
+
+              {brand.contact.phone && (
+                <div>
+                  <p className="section-index">Call us</p>
+
+                  <a
+                    href={`tel:${brand.contact.phone}`}
+                    className="mt-3 inline-block text-sm text-white/80 hover:text-white"
+                  >
+                    {brand.contact.phone}
+                  </a>
+                </div>
+              )}
+            </div>
+          </ScrollReveal>
+
+          {/* Right form */}
+
+          <ScrollReveal>
+            <form
+              onSubmit={handleSubmit}
+              className="grid grid-cols-1 gap-x-8 gap-y-9 sm:grid-cols-2"
+            >
+              {/* Full name */}
+
+              <div>
+                <label htmlFor="enquiry-name" className={labelClass}>
+                  01 / Full Name
+                </label>
+
+                <input
+                  id="enquiry-name"
+                  name="name"
+                  autoComplete="name"
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={100}
+                  placeholder="Your name"
+                  value={form.name}
+                  onChange={event => updateField("name", event.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              {/* Email */}
+
+              <div>
+                <label htmlFor="enquiry-email" className={labelClass}>
+                  02 / Email Address
+                </label>
+
+                <input
+                  id="enquiry-email"
+                  name="email"
+                  autoComplete="email"
+                  type="email"
+                  required
+                  maxLength={254}
+                  placeholder="Your email address"
+                  value={form.email}
+                  onChange={event => updateField("email", event.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              {/* Phone */}
+
+              <div>
+                <label htmlFor="enquiry-phone" className={labelClass}>
+                  03 / Phone Number
+                </label>
+
+                <input
+                  id="enquiry-phone"
+                  name="phone"
+                  autoComplete="tel"
+                  type="tel"
+                  required
+                  maxLength={20}
+                  placeholder="+91"
+                  value={form.phone}
+                  onChange={event => updateField("phone", event.target.value)}
+                  className={inputClass}
+                />
+              </div>
+
+              {/* Enquiry type */}
+
+              <div>
+                <label htmlFor="enquiry-type" className={labelClass}>
+                  04 / Enquiry Type
+                </label>
+
+                <select
+                  id="enquiry-type"
+                  name="type"
+                  required
+                  value={form.type}
+                  onChange={event => updateField("type", event.target.value)}
+                  className={`${inputClass} cursor-pointer [color-scheme:dark]`}
+                >
+                  <option value="" disabled>
+                    Select enquiry type
+                  </option>
+
+                  {enquiryTypes.map(type => (
+                    <option key={type} value={type} className="bg-[#151515]">
+                      {type}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Message */}
+
+              <div className="sm:col-span-2">
+                <label htmlFor="enquiry-message" className={labelClass}>
+                  05 / Your Message
+                </label>
+
+                <textarea
+                  id="enquiry-message"
+                  name="message"
+                  required
+                  minLength={10}
+                  maxLength={2000}
+                  rows={5}
+                  placeholder="Tell us what you have in mind..."
+                  value={form.message}
+                  onChange={event => updateField("message", event.target.value)}
+                  className={`${inputClass} resize-y`}
+                />
+
+                <p className="mt-2 text-right font-mono text-[10px] text-white/45">
+                  {form.message.length}/2000
+                </p>
+              </div>
+
+              {/* Honeypot spam protection */}
+
+              <div
+                aria-hidden="true"
+                className="absolute -left-[9999px] h-px w-px overflow-hidden"
+              >
+                <input
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={form.website}
+                  onChange={event => updateField("website", event.target.value)}
+                />
+              </div>
+
+              {/* Submit button */}
+
+              <div className="sm:col-span-2">
+                <button
+                  type="submit"
+                  disabled={status === "loading"}
+                  className="group flex w-full items-center justify-between border border-white bg-white px-6 py-5 text-black transition-colors duration-300 hover:bg-transparent hover:text-white disabled:opacity-50"
+                >
+                  <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.15em]">
+                    {status === "loading"
+                      ? "Sending enquiry..."
+                      : "Send enquiry"}
+                  </span>
+
+                  {status === "loading" ? (
+                    <LoaderCircle size={22} className="animate-spin" />
+                  ) : (
+                    <ArrowUpRight
+                      size={22}
+                      strokeWidth={1.5}
+                      className="transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                    />
+                  )}
+                </button>
+
+                <p className="mt-4 text-xs leading-relaxed text-white/45">
+                  Your details will be used to respond to your enquiry.
+                </p>
+              </div>
+
+              {/* Submission feedback */}
+
+              {feedback && (
+                <div
+                  role={status === "error" ? "alert" : "status"}
+                  className={`flex items-start gap-3 border p-4 text-sm sm:col-span-2 ${
+                    status === "success"
+                      ? "border-green-500/30 text-green-400"
+                      : "border-red-500/30 text-red-400"
+                  }`}
+                >
+                  {status === "success" && (
+                    <CheckCircle2 size={20} className="shrink-0" />
+                  )}
+
+                  {feedback}
+                </div>
+              )}
+            </form>
+          </ScrollReveal>
         </div>
       </div>
     </section>

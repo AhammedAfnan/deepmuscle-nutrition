@@ -1,4 +1,3 @@
-
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 
@@ -7,7 +6,7 @@ import Formula from "@/components/sections/Formula";
 import ProductLineup from "@/components/sections/ProductLineup";
 import Mindset from "@/components/sections/Mindset";
 import Science from "@/components/sections/Science";
-import Closing from "@/components/sections/Closing";
+import Contact from "@/components/sections/Contact";
 
 export default function Home() {
   return (
@@ -20,7 +19,7 @@ export default function Home() {
         <ProductLineup />
         <Mindset />
         <Science />
-        <Closing />
+        <Contact />
       </main>
 
       <Footer />
